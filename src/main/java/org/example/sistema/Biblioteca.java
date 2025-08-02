@@ -31,4 +31,12 @@ public class Biblioteca {
     public List<Libro> getTodosLosLibros() {
         return libros;
     }
+
+    public Libro buscarLibroPorId(int id) {
+        for (Libro l : libros) {
+            if (l.getId() == id) return l;
+        }
+        return null;
+    }
+
 }

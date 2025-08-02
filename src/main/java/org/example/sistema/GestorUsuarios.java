@@ -30,4 +30,11 @@ public class GestorUsuarios {
     public List<Usuario> getTodosLosUsuarios() {
         return usuarios;
     }
+    public Usuario buscarUsuarioPorId(int id) {
+        for (Usuario u : usuarios) {
+            if (u.getId() == id) return u;
+        }
+        return null;
+    }
+
 }
