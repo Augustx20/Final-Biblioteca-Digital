@@ -21,14 +21,13 @@ public class PrestamoDAO {
     }
 
     public void registrarPrestamo(Prestamo p) {
-        String sql = "INSERT INTO prestamos (id, id_usuario, id_libro, fecha_prestamo, fecha_devolucion) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO prestamos (id_usuario, id_libro, fecha_prestamo, fecha_devolucion) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, p.getId());
-            stmt.setInt(2, p.getUsuario().getId());
-            stmt.setInt(3, p.getLibro().getId());
-            stmt.setDate(4, Date.valueOf(p.getFechaPrestamo()));
-            stmt.setDate(5, null); // al inicio, no devuelto
+            stmt.setInt(1, p.getUsuario().getId());
+            stmt.setInt(2, p.getLibro().getId());
+            stmt.setDate(3, Date.valueOf(p.getFechaPrestamo()));
+            stmt.setDate(4, null); // al inicio, no devuelto
             stmt.executeUpdate();
 
             System.out.println("📚 Préstamo registrado correctamente.");

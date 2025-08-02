@@ -26,7 +26,7 @@ public class MenuPrincipal extends JFrame {
         btnLibros.addActionListener((ActionEvent e) -> new VentanaLibros().setVisible(true));
         btnUsuarios.addActionListener((ActionEvent e) -> new VentanaUsuarios().setVisible(true));
         btnPrestamos.addActionListener((ActionEvent e) -> new VentanaPrestamos().setVisible(true));
-        btnReportes.addActionListener((ActionEvent e) -> JOptionPane.showMessageDialog(this, "Funcionalidad en desarrollo"));
+        btnReportes.addActionListener((ActionEvent e) -> new VentanaReportes().setVisible(true));
         btnSalir.addActionListener((ActionEvent e) -> System.exit(0));
 
         // Agregamos botones

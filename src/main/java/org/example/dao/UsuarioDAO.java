@@ -18,18 +18,17 @@ public class UsuarioDAO {
     }
 
     public void insertarUsuario(Usuario usuario) {
-        String sql = "INSERT INTO usuarios (id, nombre, email, tipo, extra) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO usuarios (nombre, email, tipo, extra) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, usuario.getId());
-            stmt.setString(2, usuario.getNombre());
-            stmt.setString(3, usuario.getEmail());
-            stmt.setString(4, usuario.getTipo());
+            stmt.setString(1, usuario.getNombre());
+            stmt.setString(2, usuario.getEmail());
+            stmt.setString(3, usuario.getTipo());
 
             if (usuario instanceof Estudiante) {
-                stmt.setString(5, ((Estudiante) usuario).getCarrera());
+                stmt.setString(4, ((Estudiante) usuario).getCarrera());
             } else if (usuario instanceof Profesor) {
-                stmt.setString(5, ((Profesor) usuario).getDepartamento());
+                stmt.setString(4, ((Profesor) usuario).getDepartamento());
             }
 
             stmt.executeUpdate();

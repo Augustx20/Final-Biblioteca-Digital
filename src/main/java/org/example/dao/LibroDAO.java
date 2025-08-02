@@ -16,13 +16,12 @@ public class LibroDAO {
     }
 
     public void insertarLibro(Libro libro) {
-        String sql = "INSERT INTO libros (id, titulo, autor, disponible) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO libros (titulo, autor, disponible) VALUES (?, ?, ?)";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, libro.getId());
-            stmt.setString(2, libro.getTitulo());
-            stmt.setString(3, libro.getAutor());
-            stmt.setBoolean(4, libro.isDisponible());
+            stmt.setString(1, libro.getTitulo());
+            stmt.setString(2, libro.getAutor());
+            stmt.setBoolean(3, libro.isDisponible());
             stmt.executeUpdate();
             System.out.println("Libro insertado correctamente.");
         } catch (SQLException e) {

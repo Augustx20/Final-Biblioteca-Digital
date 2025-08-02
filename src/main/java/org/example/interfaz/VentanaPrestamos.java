@@ -1,19 +1,20 @@
 package org.example.interfaz;
 
-import org.example.sistema.Biblioteca;
-import org.example.sistema.GestorPrestamos;
-import org.example.sistema.GestorUsuarios;
+import org.example.dao.*;
+
 
 import org.example.modelo.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.util.List;
 
 public class VentanaPrestamos extends JFrame {
+
     private JTextArea areaPrestamos;
-    private GestorPrestamos gestor;
-    private GestorUsuarios usuarios;
-    private Biblioteca biblioteca;
+    private PrestamoDAO prestamoDAO;
+    private UsuarioDAO usuarioDAO;
+    private LibroDAO libroDAO;
 
     public VentanaPrestamos() {
         setTitle("Gestión de Préstamos");
@@ -21,9 +22,9 @@ public class VentanaPrestamos extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        gestor = GestorPrestamos.getInstancia();
-        usuarios = GestorUsuarios.getInstancia();
-        biblioteca = Biblioteca.getInstancia();
+        prestamoDAO = new PrestamoDAO();
+        usuarioDAO = new UsuarioDAO();
+        libroDAO = new LibroDAO();
 
         areaPrestamos = new JTextArea();
         areaPrestamos.setEditable(false);
@@ -48,46 +49,49 @@ public class VentanaPrestamos extends JFrame {
 
     private void mostrarPrestamos() {
         areaPrestamos.setText("");
-        for (Prestamo p : gestor.getTodosLosPrestamos()) {
+        List<Prestamo> prestamos = prestamoDAO.obtenerTodosLosPrestamos();
+        for (Prestamo p : prestamos) {
             areaPrestamos.append(p.toString() + "\n");
         }
     }
 
     private void registrarPrestamo(ActionEvent e) {
-        String idStr = JOptionPane.showInputDialog("ID del nuevo préstamo:");
-        String idUsuarioStr = JOptionPane.showInputDialog("ID del usuario:");
-        String idLibroStr = JOptionPane.showInputDialog("ID del libro:");
-
         try {
-            int id = Integer.parseInt(idStr);
-            int idUsuario = Integer.parseInt(idUsuarioStr);
-            int idLibro = Integer.parseInt(idLibroStr);
+            int id = Integer.parseInt(JOptionPane.showInputDialog("ID del préstamo:"));
+            int idUsuario = Integer.parseInt(JOptionPane.showInputDialog("ID del usuario:"));
+            int idLibro = Integer.parseInt(JOptionPane.showInputDialog("ID del libro:"));
 
-            Usuario u = usuarios.buscarUsuarioPorId(idUsuario);
-            Libro l = biblioteca.buscarLibroPorId(idLibro);
+            Usuario usuario = usuarioDAO.buscarUsuarioPorId(idUsuario);
+            Libro libro = libroDAO.buscarLibroPorId(idLibro);
 
-            if (u == null || l == null || !l.isDisponible()) {
-                JOptionPane.showMessageDialog(this, "Datos inválidos o libro no disponible");
+            if (usuario == null || libro == null) {
+                JOptionPane.showMessageDialog(this, "Usuario o libro no encontrado.");
                 return;
             }
 
-            Prestamo p = new Prestamo(id, u, l);
-            gestor.registrarPrestamo(p);
+            if (!libro.isDisponible()) {
+                JOptionPane.showMessageDialog(this, "El libro no está disponible.");
+                return;
+            }
+
+            Prestamo prestamo = new Prestamo(id, usuario, libro);
+            prestamoDAO.registrarPrestamo(prestamo);
+            libro.setDisponible(false); // opcional, solo si querés mantenerlo actualizado en objetos
+
             mostrarPrestamos();
 
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Datos inválidos");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
         }
     }
 
     private void devolverPrestamo(ActionEvent e) {
-        String idStr = JOptionPane.showInputDialog("ID del préstamo a devolver:");
         try {
-            int id = Integer.parseInt(idStr);
-            gestor.devolverPrestamo(id);
+            int id = Integer.parseInt(JOptionPane.showInputDialog("ID del préstamo a devolver:"));
+            prestamoDAO.marcarComoDevuelto(id);
             mostrarPrestamos();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "ID inválido");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
         }
     }
 }
