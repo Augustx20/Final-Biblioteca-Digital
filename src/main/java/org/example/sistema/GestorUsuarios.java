@@ -5,10 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GestorUsuarios {
+    private static GestorUsuarios instancia;
     private List<Usuario> usuarios;
 
-    public GestorUsuarios() {
+    private GestorUsuarios() {
         usuarios = new ArrayList<>();
+    }
+
+    public static GestorUsuarios getInstancia() {
+        if (instancia == null) {
+            instancia = new GestorUsuarios();
+        }
+        return instancia;
     }
 
     public void agregarUsuario(Usuario usuario) {
@@ -17,23 +25,6 @@ public class GestorUsuarios {
 
     public void eliminarUsuario(int id) {
         usuarios.removeIf(u -> u.getId() == id);
-    }
-
-    public Usuario buscarUsuarioPorId(int id) {
-        for (Usuario u : usuarios) {
-            if (u.getId() == id) return u;
-        }
-        return null;
-    }
-
-    public List<Usuario> buscarPorNombre(String nombre) {
-        List<Usuario> resultados = new ArrayList<>();
-        for (Usuario u : usuarios) {
-            if (u.getNombre().toLowerCase().contains(nombre.toLowerCase())) {
-                resultados.add(u);
-            }
-        }
-        return resultados;
     }
 
     public List<Usuario> getTodosLosUsuarios() {
